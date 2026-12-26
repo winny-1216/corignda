@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corignda - 错题整理助手</title>
+  <link rel="stylesheet" href="css/common.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="logo" href="index.html">Corignda</a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">首页</a>
+        <a href="collections.html">错题集</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="card">
+      <h1 class="page-title">把每一道错题，变成进步的起点</h1>
+      <p>
+        创建错题集，录入题目、解析和错因分析，也可以调用 AI
+        生成整理结果。
+      </p>
+      <div style="margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <a class="btn btn-primary" href="collections.html">开始整理错题</a>
+        <a class="btn btn-secondary" href="editor.html">录入错题</a>
+      </div>
+    </section>
+
+    <section class="grid" style="margin-top: 24px;">
+      <div class="card">
+        <h3>错题集管理</h3>
+        <p>按科目创建、筛选、编辑和删除错题集。</p>
+      </div>
+      <div class="card">
+        <h3>AI 辅助整理</h3>
+        <p>自动提取题目、生成解析和错因分析，并支持人工修改。</p>
+      </div>
+      <div class="card">
+        <h3>草稿保护</h3>
+        <p>未保存的内容自动缓存，防止误操作丢失。</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

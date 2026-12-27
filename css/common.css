@@ -521,8 +521,10 @@ textarea {
 }
 
 .hero-visual-card-small span {
+  display: block;
   color: #6b7280;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 /* ===== 功能区标题 ===== */
@@ -717,18 +719,49 @@ textarea {
 @media (max-width: 900px) {
   .hero-card {
     grid-template-columns: 1fr;
-    padding: 32px;
-    gap: 32px;
+    padding: 32px 24px;
+    gap: 40px;
   }
 
   .hero-card .page-title {
     white-space: normal;
-    font-size: 32px;
+    font-size: 30px;
+    text-align: left;
+  }
+
+  .hero-description {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .hero-actions {
+    justify-content: stretch;
+  }
+
+  .hero-stats {
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .hero-visual {
-    max-width: 420px;
+    width: 100%;
+    max-width: 360px;
+    min-height: auto;
     margin: 0 auto;
+    padding: 12px 0 28px;
+  }
+
+  .hero-visual-card-main {
+    width: 100%;
+  }
+
+  .hero-visual-card-small {
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px auto 0;
+    right: auto;
+    bottom: auto;
   }
 
   .feature-grid {
@@ -737,16 +770,21 @@ textarea {
 
   .workflow-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .workflow-arrow {
     transform: rotate(90deg);
+    margin: 0 auto;
+    line-height: 1;
   }
 }
 
+
 @media (max-width: 600px) {
   .home-page {
-    padding-top: 24px;
+    padding-top: 18px;
+    padding-bottom: 40px;
   }
 
   .hero-card {
@@ -755,7 +793,7 @@ textarea {
   }
 
   .hero-card .page-title {
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .hero-description {
@@ -771,18 +809,55 @@ textarea {
   }
 
   .hero-stats {
-    gap: 14px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hero-stat {
+    align-items: flex-start;
+  }
+
+  .hero-stat strong {
+    font-size: 15px;
+  }
+
+  .hero-stat span {
+    font-size: 12px;
+  }
+
+  .hero-stat-divider {
+    height: 30px;
+  }
+
+  .hero-visual {
+    max-width: 300px;
+    padding-bottom: 20px;
+  }
+
+  .hero-visual-card-main {
+    padding: 20px;
   }
 
   .hero-visual-card-small {
-    right: 0;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 14px 16px;
+  }
+
+  .hero-visual-card-small span {
+    white-space: nowrap;
   }
 
   .workflow-section {
     padding: 24px 16px;
   }
+
+  .workflow-step {
+    padding: 22px 18px;
+  }
 }
+
 
 .page-header {
   display: flex;
@@ -823,4 +898,24 @@ textarea {
 .empty-state {
   display: none;
   text-align: center;
+}
+
+.workflow-section {
+  box-sizing: border-box;
+}
+
+.workflow-grid {
+  align-items: stretch;
+}
+
+.workflow-step {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.workflow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
 }

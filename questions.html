@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>错题列表 - Corignda</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/questions.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">Corignda</a>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="collections.html">错题集</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="page-header">
+      <div>
+        <h1 id="collectionTitle">错题列表</h1>
+        <p id="collectionInfo">正在加载题目...</p>
+      </div>
+      <button id="createQuestionBtn" class="btn btn-primary">新建题目</button>
+    </section>
+
+    <section class="question-list-section">
+      <div id="questionList" class="question-list">
+        <div class="loading">加载中...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 新建/编辑题目弹窗 -->
+  <div id="questionModal" class="modal-mask">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">新建题目</h2>
+        <button id="closeModalBtn" class="modal-close" type="button">×</button>
+      </div>
+
+      <form id="questionForm">
+        <div class="form-item">
+          <label for="titleInput">题目标题</label>
+          <input id="titleInput" type="text" placeholder="例如：函数单调性" required />
+        </div>
+
+        <div class="form-item">
+          <label for="contentInput">题目内容</label>
+          <textarea id="contentInput" rows="6" placeholder="输入题目内容" required></textarea>
+        </div>
+
+        <div class="form-item">
+          <label for="imageInput">题目图片</label>
+          <input id="imageInput" type="file" accept="image/*" />
+          <div id="imagePreview" class="image-preview"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelBtn" class="btn btn-secondary">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/questions.js"></script>
+</body>
+</html>

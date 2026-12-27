@@ -17,34 +17,151 @@
     </div>
   </header>
 
-  <main class="container page">
-    <section class="card">
-      <h1 class="page-title">把每一道错题，变成进步的起点</h1>
-      <p>
-        创建错题集，录入题目、解析和错因分析，也可以调用 AI
-        生成整理结果。
-      </p>
-      <div style="margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
-        <a class="btn btn-primary" href="collections.html">开始整理错题</a>
-        <a class="btn btn-secondary" href="editor.html">录入错题</a>
+  <main class="container page home-page">
+  <section class="hero-card">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        智能错题整理助手
       </div>
-    </section>
 
-    <section class="grid" style="margin-top: 24px;">
-      <div class="card">
+      <h1 class="page-title hero-title">
+         把每一道错题，变成进步的起点
+      </h1>
+
+      <p class="hero-description">
+        创建错题集，录入题目、解析和错因分析，也可以调用 AI
+        生成整理结果，让复习更有方向。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-large" href="collections.html">
+          开始整理错题
+        </a>
+        <a class="btn btn-secondary btn-large" href="editor.html">
+          录入错题
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>错题集</strong>
+          <span>分类管理</span>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <strong>AI 分析</strong>
+          <span>自动整理</span>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <strong>草稿保护</strong>
+          <span>防止丢失</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-visual-card hero-visual-card-main">
+        <div class="visual-card-header">
+          <span class="visual-dot visual-dot-red"></span>
+          <span class="visual-dot visual-dot-yellow"></span>
+          <span class="visual-dot visual-dot-green"></span>
+        </div>
+
+        <div class="visual-title">函数单调性</div>
+        <div class="visual-line long"></div>
+        <div class="visual-line"></div>
+        <div class="visual-line medium"></div>
+
+        <div class="visual-ai-tag">AI 已生成解析</div>
+      </div>
+
+      <div class="hero-visual-card hero-visual-card-small">
+        <div class="visual-small-icon">✓</div>
+        <div>
+          <strong>已保存</strong>
+          <span>草稿自动缓存</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-section">
+    <div class="section-heading">
+      <h2>核心功能</h2>
+      <p>从录入、分类到 AI 分析，形成完整的错题整理流程。</p>
+    </div>
+
+    <div class="grid feature-grid">
+      <article class="feature-card">
+        <div class="feature-icon feature-icon-blue">📚</div>
+        <div class="feature-number">01</div>
         <h3>错题集管理</h3>
-        <p>按科目创建、筛选、编辑和删除错题集。</p>
-      </div>
-      <div class="card">
+        <p>按科目创建、筛选、编辑和删除错题集，让不同学科的题目清晰归类。</p>
+
+        <a class="feature-link" href="collections.html">
+          进入错题集 →
+        </a>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon feature-icon-purple">✨</div>
+        <div class="feature-number">02</div>
         <h3>AI 辅助整理</h3>
-        <p>自动提取题目、生成解析和错因分析，并支持人工修改。</p>
-      </div>
-      <div class="card">
+        <p>自动提取题目信息，生成解析和错因分析，并支持人工修改。</p>
+
+        <a class="feature-link" href="editor.html">
+          体验录入 →
+        </a>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon feature-icon-green">🛡️</div>
+        <div class="feature-number">03</div>
         <h3>草稿保护</h3>
-        <p>未保存的内容自动缓存，防止误操作丢失。</p>
+        <p>未保存的内容自动缓存，防止误刷新、误关闭导致内容丢失。</p>
+
+        <div class="feature-status">
+          <span class="status-dot"></span>
+          本地草稿已启用
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="workflow-section">
+    <div class="section-heading">
+      <h2>整理流程</h2>
+      <p>三步完成一道错题的录入、分析和复习。</p>
+    </div>
+
+    <div class="workflow-grid">
+      <div class="workflow-step">
+        <div class="workflow-index">1</div>
+        <h3>录入题目</h3>
+        <p>填写题干、答案、解析和错因。</p>
       </div>
-    </section>
-  </main>
+
+      <div class="workflow-arrow">→</div>
+
+      <div class="workflow-step">
+        <div class="workflow-index">2</div>
+        <h3>AI 分析</h3>
+        <p>提取知识点，生成整理建议。</p>
+      </div>
+
+      <div class="workflow-arrow">→</div>
+
+      <div class="workflow-step">
+        <div class="workflow-index">3</div>
+        <h3>分类复习</h3>
+        <p>按科目和知识点查看错题。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
 
   <script src="js/utils.js"></script>
   <script src="js/storage.js"></script>

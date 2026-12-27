@@ -34,7 +34,11 @@ function escapeHTML(value) {
 
 function renderSubjectOptions(collections) {
   const subjects = [
-    ...new Set(collections.map((item) => item.subject).filter(Boolean))
+    ...new Set(
+      collections
+        .map((item) => item.subject)
+        .filter(Boolean)
+    )
   ];
 
   const currentValue = subjectFilter.value;
@@ -75,10 +79,17 @@ function renderCollections(collections) {
       <p class="muted">更新时间：${formatDate(collection.updatedAt)}</p>
 
       <div class="collection-actions">
-        <a class="btn btn-primary btn-small" href="questions.html?collectionId=${encodeURIComponent(collection.id)}">
+        <a
+          class="btn btn-primary btn-small"
+          href="questions.html?collectionId=${encodeURIComponent(collection.id)}"
+        >
           查看题目
         </a>
-        <button class="btn btn-danger btn-small" data-delete-id="${escapeHTML(collection.id)}">
+
+        <button
+          class="btn btn-danger btn-small"
+          data-delete-id="${escapeHTML(collection.id)}"
+        >
           删除
         </button>
       </div>
@@ -92,9 +103,15 @@ async function loadCollections() {
   const subject = subjectFilter.value;
 
   try {
-    const collections = await window.CorigndaAPI.getCollections(subject);
-    renderSubjectOptions(collections);
-    renderCollections(collections);
+    const allCollections =
+      await window.CorigndaAPI.getCollections();
+
+    const filteredCollections = subject
+      ? allCollections.filter((item) => item.subject === subject)
+      : allCollections;
+
+    renderSubjectOptions(allCollections);
+    renderCollections(filteredCollections);
   } catch (error) {
     console.error(error);
     alert('加载错题集失败：' + error.message);
@@ -104,12 +121,14 @@ async function loadCollections() {
 function openCreateModal() {
   titleInput.value = '';
   subjectInput.value = '';
-  createModal.style.display = 'flex';
+  delete createModal.dataset.editingId;
+
+  createModal.classList.add('show');
   titleInput.focus();
 }
 
 function closeCreateModal() {
-  createModal.style.display = 'none';
+  createModal.classList.remove('show');
 }
 
 async function handleCreateCollection() {
@@ -121,6 +140,8 @@ async function handleCreateCollection() {
     return;
   }
 
+  confirmCreateBtn.disabled = true;
+
   try {
     await window.CorigndaAPI.createCollection({
       title,
@@ -128,10 +149,13 @@ async function handleCreateCollection() {
     });
 
     closeCreateModal();
+    subjectFilter.value = '';
     await loadCollections();
   } catch (error) {
     console.error(error);
     alert('创建失败：' + error.message);
+  } finally {
+    confirmCreateBtn.disabled = false;
   }
 }
 
@@ -141,7 +165,9 @@ async function handleDeleteCollection(event) {
   if (!button) return;
 
   const id = button.dataset.deleteId;
-  const confirmed = confirm('确定删除这个错题集吗？该操作不可撤销。');
+  const confirmed = confirm(
+    '确定删除这个错题集吗？该错题集下的题目也会被删除。'
+  );
 
   if (!confirmed) return;
 
@@ -162,6 +188,15 @@ createModal.addEventListener('click', (event) => {
   if (event.target === createModal) {
     closeCreateModal();
   }
+});
+
+[titleInput, subjectInput].forEach((input) => {
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleCreateCollection();
+    }
+  });
 });
 
 subjectFilter.addEventListener('change', loadCollections);

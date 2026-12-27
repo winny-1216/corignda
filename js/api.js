@@ -1,7 +1,10 @@
 const USE_MOCK = true;
-const API_BASE = 'http://localhost:3000';
+const API_BASE = '';
 
-const mockCollections = [
+const COLLECTIONS_KEY = 'corignda_collections';
+const QUESTIONS_KEY = 'corignda_questions';
+
+const defaultCollections = [
   {
     id: 'c_demo_1',
     title: '高一数学错题集',
@@ -11,7 +14,7 @@ const mockCollections = [
   }
 ];
 
-const mockQuestions = [
+const defaultQuestions = [
   {
     id: 'q_demo_1',
     collectionId: 'c_demo_1',
@@ -26,6 +29,36 @@ const mockQuestions = [
     updatedAt: new Date().toISOString()
   }
 ];
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (error) {
+    console.error('读取本地数据失败：', error);
+    return fallback;
+  }
+}
+
+function writeJSON(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function getMockCollections() {
+  const data = readJSON(COLLECTIONS_KEY, null);
+  if (data) return data;
+
+  writeJSON(COLLECTIONS_KEY, defaultCollections);
+  return defaultCollections;
+}
+
+function getMockQuestions() {
+  const data = readJSON(QUESTIONS_KEY, null);
+  if (data) return data;
+
+  writeJSON(QUESTIONS_KEY, defaultQuestions);
+  return defaultQuestions;
+}
 
 async function request(path, options = {}) {
   const response = await fetch(API_BASE + path, {
@@ -47,9 +80,11 @@ async function request(path, options = {}) {
 
 async function getCollections(subject = '') {
   if (USE_MOCK) {
+    const collections = getMockCollections();
+
     return subject
-      ? mockCollections.filter((item) => item.subject === subject)
-      : mockCollections;
+      ? collections.filter((item) => item.subject === subject)
+      : collections;
   }
 
   const query = subject ? `?subject=${encodeURIComponent(subject)}` : '';
@@ -58,14 +93,18 @@ async function getCollections(subject = '') {
 
 async function createCollection(data) {
   if (USE_MOCK) {
+    const collections = getMockCollections();
     const now = new Date().toISOString();
+
     const item = {
       id: `c_${Date.now()}`,
       ...data,
       createdAt: now,
       updatedAt: now
     };
-    mockCollections.unshift(item);
+
+    collections.unshift(item);
+    writeJSON(COLLECTIONS_KEY, collections);
     return item;
   }
 
@@ -77,15 +116,19 @@ async function createCollection(data) {
 
 async function updateCollection(id, data) {
   if (USE_MOCK) {
-    const index = mockCollections.findIndex((item) => item.id === id);
+    const collections = getMockCollections();
+    const index = collections.findIndex((item) => item.id === id);
+
     if (index === -1) throw new Error('错题集不存在');
 
-    mockCollections[index] = {
-      ...mockCollections[index],
+    collections[index] = {
+      ...collections[index],
       ...data,
       updatedAt: new Date().toISOString()
     };
-    return mockCollections[index];
+
+    writeJSON(COLLECTIONS_KEY, collections);
+    return collections[index];
   }
 
   return request(`/api/collections/${id}`, {
@@ -96,9 +139,14 @@ async function updateCollection(id, data) {
 
 async function deleteCollection(id) {
   if (USE_MOCK) {
-    const index = mockCollections.findIndex((item) => item.id === id);
+    const collections = getMockCollections();
+    const index = collections.findIndex((item) => item.id === id);
+
     if (index === -1) throw new Error('错题集不存在');
-    mockCollections.splice(index, 1);
+
+    collections.splice(index, 1);
+    writeJSON(COLLECTIONS_KEY, collections);
+
     return { success: true };
   }
 
@@ -109,7 +157,8 @@ async function deleteCollection(id) {
 
 async function getQuestions(collectionId) {
   if (USE_MOCK) {
-    return mockQuestions.filter((item) => item.collectionId === collectionId);
+    const questions = getMockQuestions();
+    return questions.filter((item) => item.collectionId === collectionId);
   }
 
   return request(`/api/collections/${collectionId}/questions`);

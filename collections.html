@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>错题集 - Corignda</title>
+  <link rel="stylesheet" href="css/common.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="logo" href="index.html">Corignda</a>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="collections.html" class="active">错题集</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <div>
+          <h1 class="page-title">我的错题集</h1>
+          <p>按科目整理错题，点击卡片查看题目。</p>
+        </div>
+        <button id="createCollectionBtn" class="btn btn-primary">新建错题集</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 24px;">
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <label for="subjectFilter" style="font-weight: 600;">科目筛选</label>
+        <select id="subjectFilter" class="input" style="max-width: 220px;">
+          <option value="">全部科目</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="collectionList" class="grid" style="margin-top: 24px;"></section>
+
+    <div id="emptyState" class="card" style="display: none; text-align: center;">
+      <h3>还没有错题集</h3>
+      <p>点击“新建错题集”，开始整理你的第一道错题。</p>
+    </div>
+  </main>
+
+  <div id="createModal" class="modal-mask" style="display: none;">
+    <div class="modal">
+      <h2>新建错题集</h2>
+
+      <label class="form-label" for="collectionTitle">错题集名称</label>
+      <input
+        id="collectionTitle"
+        class="input"
+        type="text"
+        placeholder="例如：高数上册错题集"
+      />
+
+      <label class="form-label" for="collectionSubject">科目</label>
+      <input
+        id="collectionSubject"
+        class="input"
+        type="text"
+        placeholder="例如：数学"
+      />
+
+      <div class="modal-actions">
+        <button id="cancelCreateBtn" class="btn btn-secondary">取消</button>
+        <button id="confirmCreateBtn" class="btn btn-primary">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/collections.js"></script>
+</body>
+</html>

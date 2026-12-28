@@ -12,81 +12,168 @@ const { deleteImage } = require('../services/uploadService');
 
 // 获取全部错题集
 router.get('/', (req, res) => {
-  const collections = getCollections();
-  res.json(collections);
+  try {
+    const collections = getCollections();
+
+    return res.json({
+      code: 0,
+      message: 'success',
+      data: collections
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      code: 500,
+      message: '获取错题集失败'
+    });
+  }
 });
 
 // 新增错题集
 router.post('/', (req, res) => {
-  const { name } = req.body;
+  try {
+    const { title, subject } = req.body;
 
-  if (!name) {
-    return res.status(400).json({ msg: '名称不能为空' });
+    if (!title || !title.trim()) {
+      return res.status(400).json({
+        code: 400,
+        message: '错题集名称不能为空'
+      });
+    }
+
+    const collections = getCollections();
+    const now = new Date().toISOString();
+
+    const newCollection = {
+      id: `c_${Date.now()}`,
+      title: title.trim(),
+      subject: subject || '',
+      createdAt: now,
+      updatedAt: now
+    };
+
+    collections.push(newCollection);
+    saveCollections(collections);
+
+    return res.json({
+      code: 0,
+      message: '创建成功',
+      data: newCollection
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      code: 500,
+      message: '创建错题集失败'
+    });
   }
-
-  const collections = getCollections();
-
-  const newCollection = {
-    id: Date.now(),
-    name
-  };
-
-  collections.push(newCollection);
-  saveCollections(collections);
-
-  res.json(newCollection);
 });
 
 // 修改错题集
 router.put('/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const collections = getCollections();
-  const collection = collections.find(item => item.id === id);
+  try {
+    const { id } = req.params;
+    const { title, subject } = req.body;
 
-  if (!collection) {
-    return res.status(404).json({ msg: '找不到错题集' });
+    const collections = getCollections();
+    const collection = collections.find((item) => item.id === id);
+
+    if (!collection) {
+      return res.status(404).json({
+        code: 404,
+        message: '找不到错题集'
+      });
+    }
+
+    if (title !== undefined) {
+      if (!title || !title.trim()) {
+        return res.status(400).json({
+          code: 400,
+          message: '错题集名称不能为空'
+        });
+      }
+
+      collection.title = title.trim();
+    }
+
+    if (subject !== undefined) {
+      collection.subject = subject || '';
+    }
+
+    collection.updatedAt = new Date().toISOString();
+
+    saveCollections(collections);
+
+    return res.json({
+      code: 0,
+      message: '修改成功',
+      data: collection
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      code: 500,
+      message: '修改错题集失败'
+    });
   }
-
-  if (req.body.name !== undefined) {
-    collection.name = req.body.name;
-  }
-
-  saveCollections(collections);
-  res.json(collection);
 });
 
 // 删除错题集，并级联删除题目和图片
 router.delete('/:id', (req, res) => {
-  const collectionId = Number(req.params.id);
+  try {
+    const { id } = req.params;
 
-  const collections = getCollections();
-  const collectionIndex = collections.findIndex(
-    item => item.id === collectionId
-  );
+    const collections = getCollections();
+    const collectionIndex = collections.findIndex((item) => item.id === id);
 
-  if (collectionIndex === -1) {
-    return res.status(404).json({ msg: '找不到错题集' });
+    if (collectionIndex === -1) {
+      return res.status(404).json({
+        code: 404,
+        message: '找不到错题集'
+      });
+    }
+
+    const questions = getQuestions();
+
+    const relatedQuestions = questions.filter(
+      (item) => item.collectionId === id
+    );
+
+    relatedQuestions.forEach((question) => {
+      const images = Array.isArray(question.images)
+        ? question.images
+        : [];
+
+      images.forEach((imageUrl) => {
+        deleteImage(imageUrl);
+      });
+    });
+
+    const remainingQuestions = questions.filter(
+      (item) => item.collectionId !== id
+    );
+
+    saveQuestions(remainingQuestions);
+
+    collections.splice(collectionIndex, 1);
+    saveCollections(collections);
+
+    return res.json({
+      code: 0,
+      message: '删除成功',
+      data: { success: true }
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      code: 500,
+      message: '删除错题集失败'
+    });
   }
-
-  const questions = getQuestions();
-  const relatedQuestions = questions.filter(
-    item => item.bookId === collectionId
-  );
-
-  relatedQuestions.forEach(question => {
-    deleteImage(question.imgUrl);
-  });
-
-  const remainingQuestions = questions.filter(
-    item => item.bookId !== collectionId
-  );
-
-  saveQuestions(remainingQuestions);
-
-  collections.splice(collectionIndex, 1);
-  saveCollections(collections);
-
-  res.json({ msg: '删除成功' });
 });
 
 module.exports = router;

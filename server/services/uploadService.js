@@ -13,20 +13,45 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${file.originalname}`;
+    const ext = path.extname(file.originalname);
+    const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
     cb(null, uniqueName);
   }
 });
 
-const upload = multer({ storage });
+const fileFilter = (req, file, cb) => {
+  const allowedTypes = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/gif',
+    'image/webp'
+  ];
+
+  if (allowedTypes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error('只允许上传 JPG、PNG、GIF 或 WebP 图片'), false);
+  }
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024
+  }
+});
 
 function deleteImage(imgUrl) {
-  if (!imgUrl) return;
+  if (!imgUrl || typeof imgUrl !== 'string') return;
 
   const imageName = imgUrl.split('/uploads/')[1];
   if (!imageName) return;
 
-  const imagePath = path.join(uploadDir, imageName);
+  // 防止路径穿越，例如 /uploads/../data/xxx.json
+  const safeName = path.basename(imageName);
+  const imagePath = path.join(uploadDir, safeName);
 
   if (fs.existsSync(imagePath)) {
     fs.unlinkSync(imagePath);

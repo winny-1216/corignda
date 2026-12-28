@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错题详情</title>
+  <style>
+    body { font-family: sans-serif; background: #f5f7fa; margin: 0; padding: 16px; color: #333; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .label { font-size: 13px; color: #888; margin-bottom: 6px; }
+    .content { font-size: 15px; line-height: 1.7; white-space: pre-wrap; }
+    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; margin-top: 12px; cursor: pointer; }
+    .btn-primary { background: #1677ff; color: #fff; }
+    .btn-danger { background: #ff4d4f; color: #fff; }
+    img { max-width: 100%; height: auto; border-radius: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h2 style="margin-top:0;">错题详情</h2>
+
+  <div class="card">
+    <div class="label">题目</div>
+    <div class="content" id="question">（暂无题目）</div>
+    <div id="imgBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">解析</div>
+    <div class="content" id="analysis">（暂无解析）</div>
+  </div>
+
+  <div class="card">
+    <div class="label">错因分析</div>
+    <div class="content" id="reason">（暂无错因分析）</div>
+  </div>
+
+  <button class="btn btn-primary" onclick="location.href='edit.html'">编辑</button>
+  <button class="btn btn-danger" onclick="alert('删除功能等后端接口接上后启用')">删除</button>
+
+  <script>
+    // 后面接上后端接口后，把数据填进来
+  </script>
+</body>
+</html>

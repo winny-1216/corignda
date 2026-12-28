@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错题录入</title>
+  <style>
+    body { font-family: sans-serif; background: #f5f7fa; margin: 0; padding: 16px; color: #333; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .label { font-size: 13px; color: #888; margin-bottom: 6px; display: block; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 90px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; resize: vertical; font-family: inherit; }
+    textarea:focus { outline: none; border-color: #1677ff; }
+    .img-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .img-item { position: relative; width: 100px; height: 100px; border-radius: 8px; overflow: hidden; border: 1px solid #eee; }
+    .img-item img { width: 100%; height: 100%; object-fit: cover; }
+    .img-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: none; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 22px; text-align: center; cursor: pointer; padding: 0; }
+    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; margin-top: 10px; cursor: pointer; }
+    .btn-primary { background: #1677ff; color: #fff; }
+    .btn-warn { background: #faad14; color: #fff; }
+    .btn-danger { background: #ff4d4f; color: #fff; }
+    .btn-ghost { background: #fff; color: #1677ff; border: 1px solid #1677ff; }
+    .tip { font-size: 12px; color: #999; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h2 style="margin-top:0;">错题录入</h2>
+
+  <div class="card">
+    <span class="label">题目图片</span>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="img-preview" id="imgPreview"></div>
+    <div class="tip">可选择多张图片，支持本地预览和删除</div>
+  </div>
+
+  <div class="card">
+    <span class="label">题目</span>
+    <textarea id="question" placeholder="输入或粘贴题目内容"></textarea>
+  </div>
+
+  <div class="card">
+    <span class="label">解析</span>
+    <textarea id="analysis" placeholder="输入解题过程或解析"></textarea>
+  </div>
+
+  <div class="card">
+    <span class="label">错因分析</span>
+    <textarea id="reason" placeholder="输入错因，比如粗心、概念不清等"></textarea>
+  </div>
+
+  <button class="btn btn-warn" id="aiBtn">AI 重新分析</button>
+  <button class="btn btn-primary" id="saveBtn">保存</button>
+  <button class="btn btn-ghost" onclick="location.href='detail.html'">返回详情</button>
+  <button class="btn btn-danger" id="delBtn">删除</button>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const imgPreview = document.getElementById('imgPreview');
+    const question = document.getElementById('question');
+    const analysis = document.getElementById('analysis');
+    const reason = document.getElementById('reason');
+    const saveBtn = document.getElementById('saveBtn');
+    const aiBtn = document.getElementById('aiBtn');
+    const delBtn = document.getElementById('delBtn');
+
+    let isDirty = false;
+    let images = []; // 存本地 dataURL，后面接后端再换成 URL
+
+    // 监听输入，标记未保存 + 自动存草稿
+    function markDirtyAndSaveDraft() {
+      isDirty = true;
+      localStorage.setItem('draft_record', JSON.stringify({
+        question: question.value,
+        analysis: analysis.value,
+        reason: reason.value
+      }));
+    }
+    [question, analysis, reason].forEach(el => el.addEventListener('input', markDirtyAndSaveDraft));
+
+    // 刷新恢复草稿
+    const draft = localStorage.getItem('draft_record');
+    if (draft) {
+      try {
+        const d = JSON.parse(draft);
+        question.value = d.question || '';
+        analysis.value = d.analysis || '';
+        reason.value = d.reason || '';
+        if (question.value || analysis.value || reason.value) isDirty = true;
+      } catch (e) {}
+    }
+
+    // 图片选择与预览
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          images.push(e.target.result);
+          renderImages();
+          isDirty = true;
+        };
+        reader.readAsDataURL(file);
+      });
+      fileInput.value = ''; // 允许重复选同一张
+    });
+
+    function renderImages() {
+      imgPreview.innerHTML = '';
+      images.forEach((src, idx) => {
+        const item = document.createElement('div');
+        item.className = 'img-item';
+        item.innerHTML = `< img src="${src}"><button class="img-del" data-idx="${idx}">×</button>`;
+        imgPreview.appendChild(item);
+      });
+      imgPreview.querySelectorAll('.img-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          images.splice(Number(btn.dataset.idx), 1);
+          renderImages();
+          isDirty = true;
+        });
+      });
+    }
+
+    // AI 重新分析（先用模拟数据占位，后面换成员4接口）
+    aiBtn.addEventListener('click', () => {
+      aiBtn.textContent = '分析中...';
+      aiBtn.disabled = true;
+      setTimeout(() => {
+        // 模拟 AI 回填，用户可以接着改
+        question.value = question.value || '（AI 识别出的题目）';
+        analysis.value = analysis.value || '（AI 给出的解析）';
+        reason.value = reason.value || '（AI 给出的错因分析）';
+        aiBtn.textContent = 'AI 重新分析';
+        aiBtn.disabled = false;
+        isDirty = true;
+        alert('分析完成，内容已回填，可手动修改');
+      }, 1200);
+    });
+
+    // 保存
+    saveBtn.addEventListener('click', () => {
+      if (!question.value.trim()) {
+        alert('请先填写题目');
+        return;
+      }
+      // 后面换成调成员3的保存接口
+      isDirty = false;
+      localStorage.removeItem('draft_record');
+      alert('保存成功');
+      location.href = 'detail.html';
+    });
+
+    // 删除
+    delBtn.addEventListener('click', () => {
+      if (confirm('确定删除这道错题吗？')) {
+        isDirty = false;
+        localStorage.removeItem('draft_record');
+        alert('已删除（接后端后生效）');
+      }
+    });
+
+    // 未保存退出提示
+    window.addEventListener('beforeunload', e => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  </script>
+</body>
+</html>

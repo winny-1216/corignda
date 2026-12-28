@@ -23,9 +23,10 @@ app.use(
 );
 
 // 业务接口
-app.use('/api/book', collectionsRouter);
-app.use('/api/error', questionsRouter);
+app.use('/api/collections', collectionsRouter);
+app.use('/api/questions', questionsRouter);
 app.use('/api/upload', uploadRouter);
+
 
 // 健康检查
 app.get('/api/health', (req, res) => {

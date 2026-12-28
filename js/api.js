@@ -315,6 +315,13 @@ async function uploadImage(file) {
   return result.data.url || result.data.imgUrl || result.imgUrl;
 }
 
+async function analyzeQuestion(payload) {
+  return request('/api/ai/analyze', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
 window.CorigndaAPI = {
   getCollections,
   createCollection,
@@ -324,5 +331,7 @@ window.CorigndaAPI = {
   createQuestion,
   updateQuestion,
   deleteQuestion,
-  uploadImage
+  uploadImage,
+  analyzeQuestion
 };
+

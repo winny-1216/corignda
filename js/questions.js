@@ -203,6 +203,65 @@ function renderQuestions() {
   }).join('');
 }
 
+async function handleAnalyze() {
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const title = titleInput.value.trim();
+  const question = contentInput.value.trim();
+
+  if (!question && !selectedImages.length) {
+    alert('请先填写题目内容或上传题目图片，再进行 AI 分析');
+    return;
+  }
+
+  if (!question && selectedImages.length > 0) {
+    alert('当前 AI 暂不支持识别图片，请先填写题目文字后再分析。');
+    return;
+  }
+
+
+  if (analyzeBtn) {
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = 'AI 分析中...';
+  }
+
+  try {
+    const result = await CorigndaAPI.analyzeQuestion({
+      title,
+      question,
+      subject: subjectInput.value.trim(),
+      knowledgePoint: knowledgePointInput.value.trim(),
+      images: selectedImages
+    });
+
+    if (result.analysis) {
+      analysisInput.value = result.analysis;
+    }
+
+    if (result.mistakeReason) {
+      mistakeReasonInput.value = result.mistakeReason;
+    }
+
+    if (result.knowledgePoint) {
+      knowledgePointInput.value = result.knowledgePoint;
+    }
+
+    if (result.suggestion) {
+      console.log('AI 学习建议：', result.suggestion);
+    }
+
+    alert('AI 分析完成，请检查并补充内容');
+  } catch (error) {
+    console.error(error);
+    alert(error.message || 'AI 分析失败，请手动填写');
+  } finally {
+    if (analyzeBtn) {
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = 'AI 分析题目';
+    }
+  }
+}
+
+
 async function handleSubmit(event) {
   event.preventDefault();
 
@@ -307,5 +366,11 @@ imagePreview.addEventListener('click', (event) => {
 modalEl.addEventListener('click', (event) => {
   if (event.target === modalEl) closeModal();
 });
+
+const analyzeBtn = document.getElementById('analyzeBtn');
+
+if (analyzeBtn) {
+  analyzeBtn.addEventListener('click', handleAnalyze);
+}
 
 loadQuestions();

@@ -168,3 +168,8 @@
   border: 1px dashed #d1d5db;
   border-radius: 16px;
 }
+
+#analyzeBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

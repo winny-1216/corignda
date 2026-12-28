@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -9,9 +11,14 @@ const uploadRouter = require('./routes/upload');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const aiRouter = require('./routes/ai');
+
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/api/ai', aiRouter);
+
 
 // 前端静态页面
 app.use(express.static(path.join(__dirname, '..')));

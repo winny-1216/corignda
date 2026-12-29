@@ -20,25 +20,34 @@
 
   <div class="card">
     <div class="label">题目</div>
-    <div class="content" id="question">（暂无题目）</div>
+    <div class="content" id="question">加载中...</div>
     <div id="imgBox"></div>
   </div>
 
   <div class="card">
     <div class="label">解析</div>
-    <div class="content" id="analysis">（暂无解析）</div>
+    <div class="content" id="analysis">加载中...</div>
   </div>
 
   <div class="card">
     <div class="label">错因分析</div>
-    <div class="content" id="reason">（暂无错因分析）</div>
+    <div class="content" id="reason">加载中...</div>
   </div>
 
-  <button class="btn btn-primary" onclick="location.href='edit.html'">编辑</button>
-  <button class="btn btn-danger" onclick="alert('删除功能等后端接口接上后启用')">删除</button>
+  <div class="card">
+    <div class="label">知识点</div>
+    <div class="content" id="knowledgePoint">加载中...</div>
+  </div>
 
-  <script>
-    // 后面接上后端接口后，把数据填进来
-  </script>
+  <div class="card">
+    <div class="label">时间</div>
+    <div class="content" id="time"></div>
+  </div>
+
+  <button class="btn btn-primary" id="editBtn">编辑</button>
+  <button class="btn btn-danger" id="delBtn">删除</button>
+
+  <script src="js/api.js"></script>
+  <script src="js/detail.js"></script>
 </body>
 </html>

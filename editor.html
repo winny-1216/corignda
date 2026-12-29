@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错题录入 / 编辑</title>
+  <style>
+    body { font-family: sans-serif; background: #f5f7fa; margin: 0; padding: 16px; color: #333; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .label { font-size: 13px; color: #888; margin-bottom: 6px; display: block; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; font-family: inherit; }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1677ff; }
+    .img-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .img-item { position: relative; width: 100px; height: 100px; border-radius: 8px; overflow: hidden; border: 1px solid #eee; }
+    .img-item img { width: 100%; height: 100%; object-fit: cover; }
+    .img-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: none; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 22px; text-align: center; cursor: pointer; padding: 0; }
+    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; margin-top: 10px; cursor: pointer; }
+    .btn-primary { background: #1677ff; color: #fff; }
+    .btn-warn { background: #faad14; color: #fff; }
+    .btn-danger { background: #ff4d4f; color: #fff; }
+    .btn-ghost { background: #fff; color: #1677ff; border: 1px solid #1677ff; }
+    .tip { font-size: 12px; color: #999; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h2 style="margin-top:0;" id="pageTitle">错题录入</h2>
+
+  <div class="card">
+    <span class="label">所属错题集</span>
+    <select id="collectionId"></select>
+  </div>
+
+  <div class="card">
+    <span class="label">标题 *</span>
+    <input id="title" placeholder="输入错题标题">
+  </div>
+
+  <div class="card">
+    <span class="label">题目图片</span>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="img-preview" id="imgPreview"></div>
+    <div class="tip">可选择多张图片，支持本地预览和删除</div>
+  </div>
+
+  <div class="card">
+    <span class="label">题目 *</span>
+    <textarea id="question" placeholder="输入或粘贴题目内容"></textarea>
+  </div>
+
+  <div class="card">
+    <span class="label">解析</span>
+    <textarea id="analysis" placeholder="输入解题过程或解析"></textarea>
+  </div>
+
+  <div class="card">
+    <span class="label">错因分析</span>
+    <textarea id="reason" placeholder="输入错因，比如粗心、概念不清等"></textarea>
+  </div>
+
+  <div class="card">
+    <span class="label">知识点</span>
+    <input id="knowledgePoint" placeholder="例如：二次函数">
+  </div>
+
+  <button class="btn btn-warn" id="aiBtn">AI 重新分析</button>
+  <button class="btn btn-primary" id="saveBtn">保存</button>
+  <button class="btn btn-ghost" onclick="history.back()">返回</button>
+  <button class="btn btn-danger" id="delBtn">删除</button>
+
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      const API = window.CorignaAPI || {};
+      const fileInput = document.getElementById('fileInput');
+      const imgPreview = document.getElementById('imgPreview');
+      const collectionIdEl = document.getElementById('collectionId');
+      const titleEl = document.getElementById('title');
+      const questionEl = document.getElementById('question');
+      const analysisEl = document.getElementById('analysis');
+      const reasonEl = document.getElementById('reason');
+      const knowledgePointEl = document.getElementById('knowledgePoint');
+      const saveBtn = document.getElementById('saveBtn');
+      const aiBtn = document.getElementById('aiBtn');
+      const delBtn = document.getElementById('delBtn');
+      const pageTitle = document.getElementById('pageTitle');
+
+      const params = new URLSearchParams(location.search);
+      const editId = params.get('id');
+      let isDirty = false;
+      let images = [];
+      let editingItem = null;
+
+      function markDirty() {
+        isDirty = true;
+        saveDraft();
+      }
+
+      function saveDraft() {
+        localStorage.setItem('draft_editor', JSON.stringify({
+          collectionId: collectionIdEl.value,
+          title: titleEl.value,
+          question: questionEl.value,
+          analysis: analysisEl.value,
+          reason: reasonEl.value,
+          knowledgePoint: knowledgePointEl.value
+        }));
+      }
+
+      function restoreDraft() {
+        const raw = localStorage.getItem('draft_editor');
+        if (!raw) return;
+        try {
+          const d = JSON.parse(raw);
+          collectionIdEl.value = d.collectionId || collectionIdEl.value;
+          titleEl.value = d.title || '';
+          questionEl.value = d.question || '';
+          analysisEl.value = d.analysis || '';
+          reasonEl.value = d.reason || '';
+          knowledgePointEl.value = d.knowledgePoint || '';
+          if (d.title || d.question) isDirty = true;
+        } catch (e) {}
+      }
+
+      [titleEl, questionEl, analysisEl, reasonEl, knowledgePointEl, collectionIdEl]
+        .forEach(el => el.addEventListener('input', markDirty));
+
+      function renderImages() {
+        imgPreview.innerHTML = '';
+        images.forEach((src, idx) => {
+          const item = document.createElement('div');
+          item.className = 'img-item';
+          item.innerHTML = `< img src="${src}"><button class="img-del" data-idx="${idx}">×</button>`;
+          imgPreview.appendChild(item);
+        });
+        imgPreview.querySelectorAll('.img-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            images.splice(Number(btn.dataset.idx), 1);
+            renderImages();
+            isDirty = true;
+          });
+        });
+      }
+
+      fileInput.addEventListener('change', async () => {
+        const files = Array.from(fileInput.files);
+        fileInput.value = '';
+        for (const file of files) {
+          const preview = URL.createObjectURL(file);
+          images.push(preview);
+          renderImages();
+          isDirty = true;
+          try {
+            if (API.uploadImage) {
+              const url = await API.uploadImage(file);
+              const idx = images.indexOf(preview);
+              if (idx > -1) images[idx] = url;
+              renderImages();
+            }
+          } catch (e) {
+            alert(e.message || '图片上传失败');
+          }
+        }
+      });
+
+      async function loadCollections() {
+        try {
+          const list = API.getCollections ? await API.getCollections() : [];
+          collectionIdEl.innerHTML = '';
+          if (list && list.length) {
+            list.forEach(c => {
+              const opt = document.createElement('option');
+              opt.value = c.id;
+              opt.textContent = c.name || c.subject || c.id;
+              collectionIdEl.appendChild(opt);
+            });
+          } else {
+            const opt = document

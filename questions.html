@@ -8,23 +8,34 @@
   <link rel="stylesheet" href="css/questions.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="logo">Corignda</a>
-      <nav class="nav">
-        <a href="index.html">首页</a>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="logo" href="index.html">Corignda</a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">首页</a>
         <a href="collections.html">错题集</a>
       </nav>
     </div>
   </header>
-
+  
   <main class="container page">
-    <section class="page-header">
-      <div>
-        <h1 id="collectionTitle">错题列表</h1>
-        <p id="collectionInfo">正在加载题目...</p>
+    <section class="card page-header-card">
+      <div class="page-header">
+        <div>
+          <h1 id="collectionTitle" class="page-title">错题列表</h1>
+          <p id="collectionInfo" class="page-description">正在加载题目...</p>
+        </div>
+        <button id="createQuestionBtn" class="btn btn-primary">
+          新建题目
+        </button>
       </div>
-      <button id="createQuestionBtn" class="btn btn-primary">新建题目</button>
+    </section>
+
+    <section class="card filter-card">
+      <div class="filter-row">
+        <span class="filter-label">题目列表</span>
+        <span class="filter-hint">点击题目卡片可查看完整内容</span>
+      </div>
     </section>
 
     <section class="question-list-section">
@@ -34,100 +45,115 @@
     </section>
   </main>
 
-  <!-- 新建/编辑题目弹窗 -->
-<div id="questionModal" class="modal-mask">
-  <div class="modal">
-    <div class="modal-header">
-      <h2 id="modalTitle">新建题目</h2>
-      <button id="closeModalBtn" class="modal-close" type="button">×</button>
+  <!-- 题目详情弹窗 -->
+  <div id="questionDetailModal" class="modal-mask">
+    <div class="modal question-detail-modal">
+      <button
+        id="closeDetailBtn"
+        type="button"
+        class="modal-close"
+        aria-label="关闭"
+      >
+        ×
+      </button>
+
+      <div id="questionDetailContent"></div>
     </div>
-
-    <form id="questionForm">
-      <div class="form-item">
-        <label for="titleInput">题目标题</label>
-        <input
-          id="titleInput"
-          type="text"
-          placeholder="例如：函数单调性"
-          required
-        />
-      </div>
-
-      <div class="form-item">
-        <label for="subjectInput">学科</label>
-        <input
-          id="subjectInput"
-          type="text"
-          placeholder="例如：数学"
-        />
-      </div>
-
-      <div class="form-item">
-        <label for="contentInput">题目内容</label>
-        <textarea
-          id="contentInput"
-          rows="6"
-          placeholder="输入题目内容；当前 AI 暂不支持识别图片"
-          required
-        ></textarea>
-      </div>
-
-      <div class="form-item">
-        <button
-          type="button"
-          id="analyzeBtn"
-          class="btn btn-secondary"
-        >
-          AI 分析题目
-        </button>
-      </div>
-
-      <div class="form-item">
-        <label for="analysisInput">解析</label>
-        <textarea
-          id="analysisInput"
-          rows="4"
-          placeholder="输入解题过程或答案解析"
-        ></textarea>
-      </div>
-
-      <div class="form-item">
-        <label for="mistakeReasonInput">错因</label>
-        <textarea
-          id="mistakeReasonInput"
-          rows="3"
-          placeholder="记录出错原因"
-        ></textarea>
-      </div>
-
-      <div class="form-item">
-        <label for="knowledgePointInput">知识点</label>
-        <input
-          id="knowledgePointInput"
-          type="text"
-          placeholder="例如：二次函数"
-        />
-      </div>
-
-      <div class="form-item">
-        <label for="imageInput">题目图片</label>
-        <input
-          id="imageInput"
-          type="file"
-          accept="image/*"
-          multiple
-        />
-        <div id="imagePreview" class="image-preview"></div>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" id="cancelBtn" class="btn btn-secondary">取消</button>
-        <button type="submit" class="btn btn-primary">保存</button>
-      </div>
-    </form>
   </div>
-</div>
 
+  <!-- 新建/编辑题目弹窗 -->
+  <div id="questionModal" class="modal-mask">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">新建题目</h2>
+        <button id="closeModalBtn" class="modal-close" type="button">×</button>
+      </div>
+
+      <form id="questionForm">
+        <div class="form-item">
+          <label for="titleInput">题目标题</label>
+          <input
+            id="titleInput"
+            type="text"
+            placeholder="例如：函数单调性"
+            required
+          />
+        </div>
+
+        <div class="form-item">
+          <label for="subjectInput">学科</label>
+          <input
+            id="subjectInput"
+            type="text"
+            placeholder="例如：数学"
+          />
+        </div>
+
+        <div class="form-item">
+          <label for="contentInput">题目内容</label>
+          <textarea
+            id="contentInput"
+            rows="6"
+            placeholder="输入题目内容；当前 AI 暂不支持识别图片"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-item">
+          <button
+            type="button"
+            id="analyzeBtn"
+            class="btn btn-secondary"
+          >
+            AI 分析题目
+          </button>
+        </div>
+
+        <div class="form-item">
+          <label for="analysisInput">解析</label>
+          <textarea
+            id="analysisInput"
+            rows="4"
+            placeholder="输入解题过程或答案解析"
+          ></textarea>
+        </div>
+
+        <div class="form-item">
+          <label for="mistakeReasonInput">错因</label>
+          <textarea
+            id="mistakeReasonInput"
+            rows="3"
+            placeholder="记录出错原因"
+          ></textarea>
+        </div>
+
+        <div class="form-item">
+          <label for="knowledgePointInput">知识点</label>
+          <input
+            id="knowledgePointInput"
+            type="text"
+            placeholder="例如：二次函数"
+          />
+        </div>
+
+        <div class="form-item">
+          <label for="imageInput">题目图片</label>
+          <input
+            id="imageInput"
+            type="file"
+            accept="image/*"
+            multiple
+          />
+          <div id="imagePreview" class="image-preview"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelBtn" class="btn btn-secondary">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/api.js"></script>
   <script src="js/questions.js"></script>

@@ -19,11 +19,14 @@ const knowledgePointInput = document.getElementById('knowledgePointInput');
 const imageInput = document.getElementById('imageInput');
 const imagePreview = document.getElementById('imagePreview');
 
+const detailModalEl = document.getElementById('questionDetailModal');
+const detailContentEl = document.getElementById('questionDetailContent');
+const closeDetailBtn = document.getElementById('closeDetailBtn');
+
 const params = new URLSearchParams(window.location.search);
 const collectionId = params.get('collectionId');
 
 const shouldCreateFromDraft = params.get('draft') === '1';
-
 
 let currentQuestions = [];
 let editingQuestionId = null;
@@ -172,7 +175,6 @@ async function loadQuestions() {
 
   createQuestionBtn.disabled = false;
 
-
   questionListEl.innerHTML = '<div class="loading">加载中...</div>';
 
   try {
@@ -194,6 +196,8 @@ function renderQuestions() {
         暂无题目，点击右上角“新建题目”添加。
       </div>
     `;
+
+    collectionInfoEl.textContent = '共 0 道题';
     return;
   }
 
@@ -202,12 +206,27 @@ function renderQuestions() {
     const content = question.question || question.content || '';
 
     return `
-      <article class="question-card" data-id="${escapeHTML(question.id)}">
-        <h3>${escapeHTML(question.title)}</h3>
+      <article
+        class="question-card"
+        data-id="${escapeHTML(question.id)}"
+        tabindex="0"
+        role="button"
+        aria-label="查看题目详情"
+      >
+        <div class="question-card-header">
+          <h3>${escapeHTML(question.title || '未命名题目')}</h3>
+          <span class="tag">
+            ${escapeHTML(question.subject || '未分类')}
+          </span>
+        </div>
+
+        <p class="question-preview">
+          ${escapeHTML(content)}
+        </p>
 
         ${images.length ? `
           <div class="question-images">
-            ${images.map((imageUrl) => `
+            ${images.slice(0, 3).map((imageUrl) => `
               <img
                 class="question-image"
                 src="${escapeHTML(imageUrl)}"
@@ -217,42 +236,107 @@ function renderQuestions() {
           </div>
         ` : ''}
 
-        <div class="question-content">${escapeHTML(content)}</div>
+        <div class="question-card-footer">
+          <span class="question-detail-hint">点击查看详情</span>
 
-        ${question.subject ? `
-          <div class="question-subject">
-            <strong>学科：</strong>${escapeHTML(question.subject)}
+          <div class="question-actions">
+            <button
+              class="btn btn-secondary btn-small"
+              data-action="edit"
+            >
+              编辑
+            </button>
+            <button
+              class="btn btn-danger btn-small"
+              data-action="delete"
+            >
+              删除
+            </button>
           </div>
-        ` : ''}
-
-        ${question.analysis ? `
-          <div class="question-analysis">
-            <strong>解析：</strong>${escapeHTML(question.analysis)}
-          </div>
-        ` : ''}
-
-        ${question.mistakeReason ? `
-          <div class="question-mistake">
-            <strong>错因：</strong>${escapeHTML(question.mistakeReason)}
-          </div>
-        ` : ''}
-
-        ${question.knowledgePoint ? `
-          <div class="question-knowledge">
-            <strong>知识点：</strong>${escapeHTML(question.knowledgePoint)}
-          </div>
-        ` : ''}
-
-        <div class="question-actions">
-          <button class="btn btn-secondary" data-action="edit">编辑</button>
-          <button class="btn btn-danger" data-action="delete">删除</button>
         </div>
       </article>
     `;
   }).join('');
 
   collectionInfoEl.textContent = `共 ${currentQuestions.length} 道题`;
+}
 
+function openQuestionDetail(question) {
+  const images = getQuestionImages(question);
+  const content = question.question || question.content || '';
+
+  detailContentEl.innerHTML = `
+    <div class="detail-header">
+      <h2 data-detail-id="${escapeHTML(question.id)}">
+        ${escapeHTML(question.title || '未命名题目')}
+      </h2>
+      <span class="tag">
+        ${escapeHTML(question.subject || '未分类')}
+      </span>
+    </div>
+
+    <div class="detail-section">
+      <h4>题目内容</h4>
+      <p>${escapeHTML(content)}</p>
+    </div>
+
+    ${images.length ? `
+      <div class="detail-section">
+        <h4>题目图片</h4>
+        <div class="detail-images">
+          ${images.map((imageUrl) => `
+            <img
+              src="${escapeHTML(imageUrl)}"
+              alt="题目图片"
+            />
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${question.analysis ? `
+      <div class="detail-section">
+        <h4>解析</h4>
+        <p>${escapeHTML(question.analysis)}</p>
+      </div>
+    ` : ''}
+
+    ${question.mistakeReason ? `
+      <div class="detail-section">
+        <h4>错因分析</h4>
+        <p>${escapeHTML(question.mistakeReason)}</p>
+      </div>
+    ` : ''}
+
+    ${question.knowledgePoint ? `
+      <div class="detail-section">
+        <h4>知识点</h4>
+        <p>${escapeHTML(question.knowledgePoint)}</p>
+      </div>
+    ` : ''}
+
+    <div class="detail-actions">
+      <button
+        class="btn btn-secondary"
+        data-detail-action="edit"
+      >
+        编辑
+      </button>
+      <button
+        class="btn btn-danger"
+        data-detail-action="delete"
+      >
+        删除
+      </button>
+    </div>
+  `;
+
+  detailModalEl.classList.add('show');
+}
+
+function closeQuestionDetail() {
+  detailModalEl.classList.remove('show');
+  detailContentEl.innerHTML = '';
 }
 
 async function handleAnalyze() {
@@ -330,7 +414,6 @@ async function handleAnalyze() {
   }
 }
 
-
 async function handleSubmit(event) {
   event.preventDefault();
 
@@ -369,12 +452,60 @@ async function handleSubmit(event) {
 }
 
 async function handleListClick(event) {
-  const button = event.target.closest('button[data-action]');
+  const actionButton = event.target.closest('button[data-action]');
+
+  if (actionButton) {
+    event.stopPropagation();
+
+    const card = actionButton.closest('.question-card');
+    const id = card?.dataset.id;
+    const action = actionButton.dataset.action;
+
+    const question = currentQuestions.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (!question) return;
+
+    if (action === 'edit') {
+      openModal(question);
+    }
+
+    if (action === 'delete') {
+      if (!confirm('确定删除这道题吗？')) return;
+
+      try {
+        await CorigndaAPI.deleteQuestion(id);
+        await loadQuestions();
+      } catch (error) {
+        alert(error.message || '删除失败');
+      }
+    }
+
+    return;
+  }
+
+  const card = event.target.closest('.question-card');
+
+  if (!card) return;
+
+  const id = card.dataset.id;
+  const question = currentQuestions.find(
+    (item) => String(item.id) === String(id)
+  );
+
+  if (question) {
+    openQuestionDetail(question);
+  }
+}
+
+async function handleDetailAction(event) {
+  const button = event.target.closest('[data-detail-action]');
   if (!button) return;
 
-  const card = button.closest('.question-card');
-  const id = card?.dataset.id;
-  const action = button.dataset.action;
+  const detailTitle = detailContentEl.querySelector('[data-detail-id]');
+  const id = detailTitle?.dataset.detailId;
+  const action = button.dataset.detailAction;
 
   const question = currentQuestions.find(
     (item) => String(item.id) === String(id)
@@ -383,6 +514,7 @@ async function handleListClick(event) {
   if (!question) return;
 
   if (action === 'edit') {
+    closeQuestionDetail();
     openModal(question);
   }
 
@@ -390,7 +522,8 @@ async function handleListClick(event) {
     if (!confirm('确定删除这道题吗？')) return;
 
     try {
-      await CorigndaAPI.deleteQuestion(id);
+      await CorigndaAPI.deleteQuestion(question.id);
+      closeQuestionDetail();
       await loadQuestions();
     } catch (error) {
       alert(error.message || '删除失败');
@@ -398,11 +531,38 @@ async function handleListClick(event) {
   }
 }
 
+function handleCardKeydown(event) {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+
+  const card = event.target.closest('.question-card');
+  if (!card) return;
+
+  event.preventDefault();
+
+  const question = currentQuestions.find(
+    (item) => String(item.id) === String(card.dataset.id)
+  );
+
+  if (question) {
+    openQuestionDetail(question);
+  }
+}
+
 createQuestionBtn.addEventListener('click', () => openModal());
 closeModalBtn.addEventListener('click', closeModal);
 cancelBtn.addEventListener('click', closeModal);
 questionForm.addEventListener('submit', handleSubmit);
+
 questionListEl.addEventListener('click', handleListClick);
+questionListEl.addEventListener('keydown', handleCardKeydown);
+
+closeDetailBtn.addEventListener('click', closeQuestionDetail);
+detailModalEl.addEventListener('click', (event) => {
+  if (event.target === detailModalEl) {
+    closeQuestionDetail();
+  }
+});
+detailContentEl.addEventListener('click', handleDetailAction);
 
 imageInput.addEventListener('change', async () => {
   const files = Array.from(imageInput.files || []);

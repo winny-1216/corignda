@@ -9,6 +9,9 @@ const confirmCreateBtn = document.getElementById('confirmCreateBtn');
 const titleInput = document.getElementById('collectionTitle');
 const subjectInput = document.getElementById('collectionSubject');
 
+const urlParams = new URLSearchParams(window.location.search);
+const isSelectMode = urlParams.get('action') === 'select';
+
 function formatDate(value) {
   const date = new Date(value);
 
@@ -79,12 +82,23 @@ function renderCollections(collections) {
       <p class="muted">更新时间：${formatDate(collection.updatedAt)}</p>
 
       <div class="collection-actions">
+       ${isSelectMode ? `
+        <button
+          type="button"
+          class="btn btn-primary btn-small"
+          data-select-id="${escapeHTML(collection.id)}"
+        >
+          选择此错题集
+        </button>
+      ` : `
         <a
           class="btn btn-primary btn-small"
           href="questions.html?collectionId=${encodeURIComponent(collection.id)}"
         >
           查看题目
         </a>
+      `}
+
 
         <button
           class="btn btn-danger btn-small"
@@ -143,12 +157,26 @@ async function handleCreateCollection() {
   confirmCreateBtn.disabled = true;
 
   try {
-    await window.CorigndaAPI.createCollection({
-      title,
-      subject
-    });
+    const createdCollection =
+      await window.CorigndaAPI.createCollection({
+        title,
+        subject
+      });
 
     closeCreateModal();
+
+    if (isSelectMode && createdCollection?.id) {
+      const hasDraft = Boolean(localStorage.getItem('corignda_question_draft'));
+
+      const url = hasDraft
+        ? `questions.html?collectionId=${encodeURIComponent(createdCollection.id)}&draft=1`
+        : `questions.html?collectionId=${encodeURIComponent(createdCollection.id)}`;
+
+      window.location.href = url;
+      return;
+    }
+
+
     subjectFilter.value = '';
     await loadCollections();
   } catch (error) {
@@ -158,6 +186,7 @@ async function handleCreateCollection() {
     confirmCreateBtn.disabled = false;
   }
 }
+
 
 async function handleDeleteCollection(event) {
   const button = event.target.closest('[data-delete-id]');
@@ -202,4 +231,38 @@ createModal.addEventListener('click', (event) => {
 subjectFilter.addEventListener('change', loadCollections);
 collectionList.addEventListener('click', handleDeleteCollection);
 
+collectionList.addEventListener('click', (event) => {
+  const selectButton = event.target.closest('[data-select-id]');
+
+  if (!selectButton || !isSelectMode) return;
+
+  const collectionId = selectButton.dataset.selectId;
+  const hasDraft = Boolean(localStorage.getItem('corignda_question_draft'));
+
+  const url = hasDraft
+    ? `questions.html?collectionId=${encodeURIComponent(collectionId)}&draft=1`
+    : `questions.html?collectionId=${encodeURIComponent(collectionId)}`;
+
+  window.location.href = url;
+});
+
+
+if (isSelectMode) {
+  const pageTitle = document.querySelector('.page-title');
+  const pageDescription = document.querySelector('.page-description');
+
+  if (pageTitle) {
+    pageTitle.textContent = '选择错题集';
+  }
+
+  if (pageDescription) {
+    pageDescription.textContent = '选择已有错题集，或新建一个错题集后开始录入题目。';
+  }
+}
+
+
 loadCollections();
+
+if (urlParams.get('action') === 'create') {
+  openCreateModal();
+}

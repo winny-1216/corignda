@@ -22,6 +22,9 @@ const imagePreview = document.getElementById('imagePreview');
 const params = new URLSearchParams(window.location.search);
 const collectionId = params.get('collectionId');
 
+const shouldCreateFromDraft = params.get('draft') === '1';
+
+
 let currentQuestions = [];
 let editingQuestionId = null;
 let selectedImages = [];
@@ -117,12 +120,58 @@ async function loadCollectionInfo() {
   }
 }
 
-async function loadQuestions() {
-  if (!collectionId) {
-    questionListEl.innerHTML =
-      '<div class="empty-state">缺少错题集 ID</div>';
+async function createQuestionFromDraft() {
+  const draftRaw = localStorage.getItem('corignda_question_draft');
+
+  if (!draftRaw) {
     return;
   }
+
+  let draft;
+
+  try {
+    draft = JSON.parse(draftRaw);
+  } catch (error) {
+    console.error(error);
+    localStorage.removeItem('corignda_question_draft');
+    return;
+  }
+
+  try {
+    await window.CorigndaAPI.createQuestion({
+      collectionId: String(collectionId),
+      title: draft.title || '',
+      subject: draft.subject || '',
+      question: draft.question || '',
+      analysis: draft.analysis || '',
+      mistakeReason: draft.mistakeReason || '',
+      knowledgePoint: draft.knowledgePoint || '',
+      images: Array.isArray(draft.images) ? draft.images : []
+    });
+
+    localStorage.removeItem('corignda_question_draft');
+
+    alert('题目已自动保存');
+  } catch (error) {
+    console.error(error);
+    alert('草稿保存失败，请手动录入：' + error.message);
+  }
+}
+
+async function loadQuestions() {
+  if (!collectionId) {
+    questionListEl.innerHTML = `
+      <div class="empty-state">
+        缺少错题集 ID，请先选择或创建一个错题集。
+      </div>
+    `;
+
+    createQuestionBtn.disabled = true;
+    return;
+  }
+
+  createQuestionBtn.disabled = false;
+
 
   questionListEl.innerHTML = '<div class="loading">加载中...</div>';
 
@@ -201,6 +250,9 @@ function renderQuestions() {
       </article>
     `;
   }).join('');
+
+  collectionInfoEl.textContent = `共 ${currentQuestions.length} 道题`;
+
 }
 
 async function handleAnalyze() {
@@ -218,11 +270,24 @@ async function handleAnalyze() {
     return;
   }
 
+  const formInputs = [
+    titleInput,
+    subjectInput,
+    contentInput,
+    analysisInput,
+    mistakeReasonInput,
+    knowledgePointInput,
+    imageInput
+  ];
 
   if (analyzeBtn) {
     analyzeBtn.disabled = true;
     analyzeBtn.textContent = 'AI 分析中...';
   }
+
+  formInputs.forEach((input) => {
+    input.disabled = true;
+  });
 
   try {
     const result = await CorigndaAPI.analyzeQuestion({
@@ -258,6 +323,10 @@ async function handleAnalyze() {
       analyzeBtn.disabled = false;
       analyzeBtn.textContent = 'AI 分析题目';
     }
+
+    formInputs.forEach((input) => {
+      input.disabled = false;
+    });
   }
 }
 
@@ -373,4 +442,26 @@ if (analyzeBtn) {
   analyzeBtn.addEventListener('click', handleAnalyze);
 }
 
-loadQuestions();
+async function initQuestionsPage() {
+  if (!collectionId) {
+    questionListEl.innerHTML = `
+      <div class="empty-state">
+        缺少错题集 ID，请先选择或创建一个错题集。
+      </div>
+    `;
+
+    createQuestionBtn.disabled = true;
+    return;
+  }
+
+  createQuestionBtn.disabled = false;
+
+  await loadQuestions();
+
+  if (shouldCreateFromDraft) {
+    await createQuestionFromDraft();
+    await loadQuestions();
+  }
+}
+
+initQuestionsPage();
